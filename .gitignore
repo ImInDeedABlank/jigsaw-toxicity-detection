@@ -1,0 +1,30 @@
+# data (never commit the dataset or the 100MB GloVe file)
+data/raw/
+data/processed/
+data/glove/
+*.zip
+*.parquet
+
+# model artifacts
+checkpoints/
+results/*
+!results/*.md
+!results/*.json
+*.pt
+*.pth
+*.safetensors
+runs/
+wandb/
+
+# python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# colab-ssh tooling (binary + local tunnel logs)
+colab-ssh/bin/
+
+# agent scratch space (remote ssh bootstrap scripts)
+_remote/

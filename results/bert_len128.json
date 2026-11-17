@@ -1,0 +1,369 @@
+{
+  "run_name": "bert_len128",
+  "model": "bert",
+  "created_at": "2026-11-17T23:28:11+00:00",
+  "config": {
+    "run_name": "bert_len128",
+    "model": "bert",
+    "max_len": 128,
+    "epochs": 3,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "hidden": null,
+    "dropout": 0.3,
+    "pos_weight": "none",
+    "pos_weight_values": null,
+    "seed": 42,
+    "optimizer": "adamw",
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "num_workers": 2,
+    "precision": "fp32",
+    "label_order": [
+      "toxic",
+      "severe_toxic",
+      "obscene",
+      "threat",
+      "insult",
+      "identity_hate"
+    ],
+    "n_train": 143364,
+    "n_dev": 15930,
+    "n_params": 66367494,
+    "device": "cuda",
+    "env": {
+      "python": "3.13.16",
+      "torch": "2.14.1+cu130",
+      "cuda_available": true,
+      "cuda_version": "13.0",
+      "device": "cuda",
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "transformers": "5.22.1"
+    },
+    "model_name": "distilbert-base-uncased",
+    "tokenizer": "BertTokenizer",
+    "vocab_size": 30522,
+    "tokenize_s": 26.71
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.04763770341499091,
+      "dev": {
+        "mean_roc_auc": 0.9893740899834601,
+        "macro_f1": 0.5997033692743247,
+        "per_label": {
+          "toxic": {
+            "precision": 0.8239074550128535,
+            "recall": 0.839554682383759,
+            "f1": 0.8316574764839442,
+            "roc_auc": 0.987848707754392,
+            "support": 1527
+          },
+          "severe_toxic": {
+            "precision": 0.5227272727272727,
+            "recall": 0.2822085889570552,
+            "f1": 0.3665338645418327,
+            "roc_auc": 0.9922257444588974,
+            "support": 163
+          },
+          "obscene": {
+            "precision": 0.8113425925925926,
+            "recall": 0.8435619735258725,
+            "f1": 0.8271386430678466,
+            "roc_auc": 0.9906065614756486,
+            "support": 831
+          },
+          "threat": {
+            "precision": 0.8947368421052632,
+            "recall": 0.29310344827586204,
+            "f1": 0.44155844155844154,
+            "roc_auc": 0.9880477005700778,
+            "support": 58
+          },
+          "insult": {
+            "precision": 0.7477931904161412,
+            "recall": 0.7602564102564102,
+            "f1": 0.7539732994278449,
+            "roc_auc": 0.9870650757383431,
+            "support": 780
+          },
+          "identity_hate": {
+            "precision": 0.75,
+            "recall": 0.25210084033613445,
+            "f1": 0.37735849056603776,
+            "roc_auc": 0.990450749903402,
+            "support": 119
+          }
+        },
+        "thresholds": {
+          "toxic": 0.5,
+          "severe_toxic": 0.5,
+          "obscene": 0.5,
+          "threat": 0.5,
+          "insult": 0.5,
+          "identity_hate": 0.5
+        }
+      },
+      "score": 0.9893740899834601,
+      "is_best": true
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.034294136319763066,
+      "dev": {
+        "mean_roc_auc": 0.9885921257327616,
+        "macro_f1": 0.6828042256610858,
+        "per_label": {
+          "toxic": {
+            "precision": 0.838070059484468,
+            "recall": 0.8303863785199738,
+            "f1": 0.8342105263157895,
+            "roc_auc": 0.9871535440594603,
+            "support": 1527
+          },
+          "severe_toxic": {
+            "precision": 0.4716981132075472,
+            "recall": 0.4601226993865031,
+            "f1": 0.4658385093167702,
+            "roc_auc": 0.9926529783219671,
+            "support": 163
+          },
+          "obscene": {
+            "precision": 0.7880434782608695,
+            "recall": 0.8724428399518652,
+            "f1": 0.8280982295830954,
+            "roc_auc": 0.9920748491165687,
+            "support": 831
+          },
+          "threat": {
+            "precision": 0.8205128205128205,
+            "recall": 0.5517241379310345,
+            "f1": 0.6597938144329897,
+            "roc_auc": 0.9819102388070078,
+            "support": 58
+          },
+          "insult": {
+            "precision": 0.7307249712313003,
+            "recall": 0.8141025641025641,
+            "f1": 0.7701637355973318,
+            "roc_auc": 0.9885492933908776,
+            "support": 780
+          },
+          "identity_hate": {
+            "precision": 0.449438202247191,
+            "recall": 0.6722689075630253,
+            "f1": 0.5387205387205387,
+            "roc_auc": 0.9892118507006876,
+            "support": 119
+          }
+        },
+        "thresholds": {
+          "toxic": 0.5,
+          "severe_toxic": 0.5,
+          "obscene": 0.5,
+          "threat": 0.5,
+          "insult": 0.5,
+          "identity_hate": 0.5
+        }
+      },
+      "score": 0.9885921257327616,
+      "is_best": false
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.027329506199177258,
+      "dev": {
+        "mean_roc_auc": 0.9825117781159042,
+        "macro_f1": 0.6411710942503668,
+        "per_label": {
+          "toxic": {
+            "precision": 0.8383233532934131,
+            "recall": 0.825147347740668,
+            "f1": 0.8316831683168316,
+            "roc_auc": 0.9864777498284598,
+            "support": 1527
+          },
+          "severe_toxic": {
+            "precision": 0.5772357723577236,
+            "recall": 0.43558282208588955,
+            "f1": 0.4965034965034965,
+            "roc_auc": 0.9922284681720499,
+            "support": 163
+          },
+          "obscene": {
+            "precision": 0.8335419274092616,
+            "recall": 0.8014440433212996,
+            "f1": 0.8171779141104294,
+            "roc_auc": 0.9919963459777581,
+            "support": 831
+          },
+          "threat": {
+            "precision": 0.8,
+            "recall": 0.27586206896551724,
+            "f1": 0.41025641025641024,
+            "roc_auc": 0.9564685588153504,
+            "support": 58
+          },
+          "insult": {
+            "precision": 0.7805907172995781,
+            "recall": 0.7115384615384616,
+            "f1": 0.744466800804829,
+            "roc_auc": 0.9856533807226876,
+            "support": 780
+          },
+          "identity_hate": {
+            "precision": 0.5317460317460317,
+            "recall": 0.5630252100840336,
+            "f1": 0.5469387755102041,
+            "roc_auc": 0.9822461651791197,
+            "support": 119
+          }
+        },
+        "thresholds": {
+          "toxic": 0.5,
+          "severe_toxic": 0.5,
+          "obscene": 0.5,
+          "threat": 0.5,
+          "insult": 0.5,
+          "identity_hate": 0.5
+        }
+      },
+      "score": 0.9825117781159042,
+      "is_best": false
+    }
+  ],
+  "best_epoch": 1,
+  "dev_metrics": {
+    "mean_roc_auc": 0.9893740899834601,
+    "macro_f1": 0.6864803970650276,
+    "per_label": {
+      "toxic": {
+        "precision": 0.8170961659333752,
+        "recall": 0.8513425016371972,
+        "f1": 0.8338678640153945,
+        "roc_auc": 0.987848707754392,
+        "support": 1527
+      },
+      "severe_toxic": {
+        "precision": 0.5317919075144508,
+        "recall": 0.5644171779141104,
+        "f1": 0.5476190476190477,
+        "roc_auc": 0.9922257444588974,
+        "support": 163
+      },
+      "obscene": {
+        "precision": 0.8160651920838184,
+        "recall": 0.8435619735258725,
+        "f1": 0.829585798816568,
+        "roc_auc": 0.9906065614756486,
+        "support": 831
+      },
+      "threat": {
+        "precision": 0.7021276595744681,
+        "recall": 0.5689655172413793,
+        "f1": 0.6285714285714286,
+        "roc_auc": 0.9880477005700778,
+        "support": 58
+      },
+      "insult": {
+        "precision": 0.7014115092290988,
+        "recall": 0.8282051282051283,
+        "f1": 0.7595532039976485,
+        "roc_auc": 0.9870650757383431,
+        "support": 780
+      },
+      "identity_hate": {
+        "precision": 0.4888888888888889,
+        "recall": 0.5546218487394958,
+        "f1": 0.5196850393700787,
+        "roc_auc": 0.990450749903402,
+        "support": 119
+      }
+    },
+    "thresholds": {
+      "toxic": 0.48,
+      "severe_toxic": 0.39,
+      "obscene": 0.51,
+      "threat": 0.22,
+      "insult": 0.39,
+      "identity_hate": 0.18
+    }
+  },
+  "dev_metrics_at_0.5": {
+    "mean_roc_auc": 0.9893740899834601,
+    "macro_f1": 0.5997033692743247,
+    "per_label": {
+      "toxic": {
+        "precision": 0.8239074550128535,
+        "recall": 0.839554682383759,
+        "f1": 0.8316574764839442,
+        "roc_auc": 0.987848707754392,
+        "support": 1527
+      },
+      "severe_toxic": {
+        "precision": 0.5227272727272727,
+        "recall": 0.2822085889570552,
+        "f1": 0.3665338645418327,
+        "roc_auc": 0.9922257444588974,
+        "support": 163
+      },
+      "obscene": {
+        "precision": 0.8113425925925926,
+        "recall": 0.8435619735258725,
+        "f1": 0.8271386430678466,
+        "roc_auc": 0.9906065614756486,
+        "support": 831
+      },
+      "threat": {
+        "precision": 0.8947368421052632,
+        "recall": 0.29310344827586204,
+        "f1": 0.44155844155844154,
+        "roc_auc": 0.9880477005700778,
+        "support": 58
+      },
+      "insult": {
+        "precision": 0.7477931904161412,
+        "recall": 0.7602564102564102,
+        "f1": 0.7539732994278449,
+        "roc_auc": 0.9870650757383431,
+        "support": 780
+      },
+      "identity_hate": {
+        "precision": 0.75,
+        "recall": 0.25210084033613445,
+        "f1": 0.37735849056603776,
+        "roc_auc": 0.990450749903402,
+        "support": 119
+      }
+    },
+    "thresholds": {
+      "toxic": 0.5,
+      "severe_toxic": 0.5,
+      "obscene": 0.5,
+      "threat": 0.5,
+      "insult": 0.5,
+      "identity_hate": 0.5
+    }
+  },
+  "thresholds": {
+    "toxic": 0.48,
+    "severe_toxic": 0.39,
+    "obscene": 0.51,
+    "threat": 0.22,
+    "insult": 0.39,
+    "identity_hate": 0.18
+  },
+  "dev_rows": 15930,
+  "dev_support_sum": 3478,
+  "epoch_periods_s": [
+    114.63,
+    117.38,
+    117.34
+  ],
+  "train_seconds": 353.49,
+  "runtime_s": 390.43,
+  "git_sha_or_none": null,
+  "checkpoint": "/content/dl_project/checkpoints/bert_len128.pt",
+  "glove_path": null
+}

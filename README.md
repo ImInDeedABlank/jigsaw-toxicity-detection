@@ -7,9 +7,10 @@ Classification). Six binary labels — `toxic`, `severe_toxic`, `obscene`, `thre
 `insult`, `identity_hate` — read by two architectures with an identical 6-sigmoid head:
 BiLSTM + GloVe (T1) and fine-tuned BERT / DistilBERT (T2).
 
-**Status: work in progress.** Task 1 (preprocessing) and Task 2 (splits) are complete and
-verified. Model code exists; training runs, the hyper-parameter grids and the
-input-length study are not done yet. See [What is not done yet](#what-is-not-done-yet).
+**Status: baselines done, test set still untouched.** Tasks 1–4 complete, task 5 answered
+(threshold tuning beats class weighting), task 7 complete for both models. Task 6 (grid),
+task 8 (single final scoring) and the report remain. All dev numbers are in
+[results/SUMMARY.md](results/SUMMARY.md).
 
 ## Layout
 

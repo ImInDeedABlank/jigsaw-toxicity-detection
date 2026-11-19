@@ -65,10 +65,39 @@ at the end, for the final numbers.
 - Final test evaluation, per-label ROC / confusion-matrix figures.
 - Optional 1D-CNN baseline; the "Try it" inference cell; the report itself.
 
+## Running on Modal
+
+`scripts/modal_run.py` runs `src/experiment.py` on a Modal L4. The Jigsaw parquet
+splits and GloVe live in the `dl-data` volume (mounted at `/data`), so containers
+start with the data already there.
+
+```powershell
+modal token new                                    # once, if not authenticated
+$env:PYTHONIOENCODING = "utf-8"                    # cp1252 cannot encode Modal's output
+python scripts/modal_run.py --mode plan            # no container, no cost
+modal run scripts/modal_run.py --mode prep         # already done; cached, no need to re-run
+modal run scripts/modal_run.py --mode smoke        # 1 config / 200 rows, sanity only
+modal run scripts/modal_run.py --mode single --name bert_baseline_modal
+modal run scripts/modal_run.py --mode grid         # 12 BiLSTM + 6 BERT configs
+```
+
+`--mode plan` is the default and never creates a container: it lists every config
+and its estimated GPU-seconds. L4 is $0.000222/s ≈ $0.80/GPU-hour. The plan
+currently extrapolates ≈5,300 GPU-s, so budget 1–1.5 GPU-hours (~$0.80–$1.20),
+with ~30–40 min wall clock over 6 containers. `--mode smoke` is the cheap
+end-to-end check to run before spending that.
+
+`--mode prep` already ran once: the volume holds `train/dev/test.parquet` and
+`glove.6B.100d.txt`. Re-running it is unnecessary, and `--force` would re-download.
+
+Windows: `modal.exe` is at `%APPDATA%\Python\Python314\Scripts` and is not on
+`PATH` — add it or call it by full path. Without `PYTHONIOENCODING=utf-8`,
+Modal's output crashes the CLI under cp1252 before a run starts.
+
 ## Environment
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-Local development is CPU-only; real training is meant for the Colab GPU runtime.
+Local development is CPU-only; real training runs on Modal's L4.

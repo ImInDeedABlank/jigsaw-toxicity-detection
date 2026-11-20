@@ -1,0 +1,210 @@
+{
+ "run_name": "smoke_bert",
+ "model": "bert",
+ "created_at": "2026-11-20T15:19:07+00:00",
+ "config": {
+  "name": "smoke_bert",
+  "model": "bert",
+  "lr": "2e-5",
+  "epochs": 1,
+  "batch": 16,
+  "limit": 200
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.5124955934286117,
+   "dev": {
+    "mean_roc_auc": 0.5554604583238756,
+    "macro_f1": 0.0,
+    "per_label": {
+     "toxic": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.48504983388704315,
+      "support": 7
+     },
+     "severe_toxic": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": null,
+      "support": 0
+     },
+     "obscene": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.6122448979591837,
+      "support": 1
+     },
+     "threat": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": null,
+      "support": 0
+     },
+     "insult": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.7391304347826086,
+      "support": 4
+     },
+     "identity_hate": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.3854166666666667,
+      "support": 2
+     }
+    },
+    "thresholds": {
+     "toxic": 0.5,
+     "severe_toxic": 0.5,
+     "obscene": 0.5,
+     "threat": 0.5,
+     "insult": 0.5,
+     "identity_hate": 0.5
+    }
+   },
+   "score": 0.5554604583238756,
+   "is_best": true
+  }
+ ],
+ "best_epoch": 1,
+ "dev_metrics": {
+  "mean_roc_auc": 0.5554604583238756,
+  "macro_f1": 0.13281887194930672,
+  "per_label": {
+   "toxic": {
+    "precision": 0.4,
+    "recall": 0.2857142857142857,
+    "f1": 0.3333333333333333,
+    "roc_auc": 0.48504983388704315,
+    "support": 7
+   },
+   "severe_toxic": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": null,
+    "support": 0
+   },
+   "obscene": {
+    "precision": 0.045454545454545456,
+    "recall": 1.0,
+    "f1": 0.08695652173913043,
+    "roc_auc": 0.6122448979591837,
+    "support": 1
+   },
+   "threat": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": null,
+    "support": 0
+   },
+   "insult": {
+    "precision": 0.3333333333333333,
+    "recall": 0.25,
+    "f1": 0.2857142857142857,
+    "roc_auc": 0.7391304347826086,
+    "support": 4
+   },
+   "identity_hate": {
+    "precision": 0.05,
+    "recall": 0.5,
+    "f1": 0.09090909090909091,
+    "roc_auc": 0.3854166666666667,
+    "support": 2
+   }
+  },
+  "thresholds": {
+   "toxic": 0.24,
+   "severe_toxic": 0.05,
+   "obscene": 0.22,
+   "threat": 0.05,
+   "insult": 0.25,
+   "identity_hate": 0.19
+  }
+ },
+ "dev_metrics_at_0.5": {
+  "mean_roc_auc": 0.5554604583238756,
+  "macro_f1": 0.0,
+  "per_label": {
+   "toxic": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": 0.48504983388704315,
+    "support": 7
+   },
+   "severe_toxic": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": null,
+    "support": 0
+   },
+   "obscene": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": 0.6122448979591837,
+    "support": 1
+   },
+   "threat": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": null,
+    "support": 0
+   },
+   "insult": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": 0.7391304347826086,
+    "support": 4
+   },
+   "identity_hate": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": 0.3854166666666667,
+    "support": 2
+   }
+  },
+  "thresholds": {
+   "toxic": 0.5,
+   "severe_toxic": 0.5,
+   "obscene": 0.5,
+   "threat": 0.5,
+   "insult": 0.5,
+   "identity_hate": 0.5
+  }
+ },
+ "thresholds": {
+  "toxic": 0.24,
+  "severe_toxic": 0.05,
+  "obscene": 0.22,
+  "threat": 0.05,
+  "insult": 0.25,
+  "identity_hate": 0.19
+ },
+ "dev_rows": 50,
+ "dev_support_sum": 14,
+ "epoch_periods_s": [
+  2.9
+ ],
+ "train_seconds": 3.45,
+ "runtime_s": 16.67,
+ "git_sha_or_none": null,
+ "checkpoint": "/root/dl/checkpoints/smoke_bert.pt",
+ "glove_path": null,
+ "name": "smoke_bert",
+ "tail": " |  | \nvocab_layer_norm.bias   | UNEXPECTED |  | \nvocab_layer_norm.weight | UNEXPECTED |  | \nvocab_projector.bias    | UNEXPECTED |  | \nvocab_transform.bias    | UNEXPECTED |  | \n\nNotes:\n- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"
+}

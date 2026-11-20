@@ -1,0 +1,273 @@
+{
+ "run_name": "probe_bert_a10",
+ "model": "bert",
+ "created_at": "2026-11-20T17:34:27+00:00",
+ "config": {
+  "name": "probe_bert_a10",
+  "model": "bert",
+  "lr": "2e-5",
+  "epochs": 2,
+  "batch": 32,
+  "pos_weight": "none"
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.04654473639942654,
+   "dev": {
+    "mean_roc_auc": 0.9911985116985736,
+    "macro_f1": 0.6129345951518058,
+    "per_label": {
+     "toxic": {
+      "precision": 0.8162366268093141,
+      "recall": 0.8493778650949574,
+      "f1": 0.8324775353016688,
+      "roc_auc": 0.9890864437805175,
+      "support": 1527
+     },
+     "severe_toxic": {
+      "precision": 0.5431034482758621,
+      "recall": 0.38650306748466257,
+      "f1": 0.45161290322580644,
+      "roc_auc": 0.992440528696069,
+      "support": 163
+     },
+     "obscene": {
+      "precision": 0.8134243458475541,
+      "recall": 0.8604091456077015,
+      "f1": 0.8362573099415205,
+      "roc_auc": 0.9945381740042395,
+      "support": 831
+     },
+     "threat": {
+      "precision": 0.9375,
+      "recall": 0.25862068965517243,
+      "f1": 0.40540540540540543,
+      "roc_auc": 0.9911511922969967,
+      "support": 58
+     },
+     "insult": {
+      "precision": 0.7434620174346201,
+      "recall": 0.7653846153846153,
+      "f1": 0.7542640555906507,
+      "roc_auc": 0.9897647457053398,
+      "support": 780
+     },
+     "identity_hate": {
+      "precision": 0.7021276595744681,
+      "recall": 0.2773109243697479,
+      "f1": 0.39759036144578314,
+      "roc_auc": 0.9902099857082799,
+      "support": 119
+     }
+    },
+    "thresholds": {
+     "toxic": 0.5,
+     "severe_toxic": 0.5,
+     "obscene": 0.5,
+     "threat": 0.5,
+     "insult": 0.5,
+     "identity_hate": 0.5
+    }
+   },
+   "score": 0.9911985116985736,
+   "is_best": true
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.033064724910620354,
+   "dev": {
+    "mean_roc_auc": 0.990235808902174,
+    "macro_f1": 0.69249141645706,
+    "per_label": {
+     "toxic": {
+      "precision": 0.8411030860144452,
+      "recall": 0.8388998035363457,
+      "f1": 0.84,
+      "roc_auc": 0.9890597539323307,
+      "support": 1527
+     },
+     "severe_toxic": {
+      "precision": 0.5714285714285714,
+      "recall": 0.44171779141104295,
+      "f1": 0.4982698961937716,
+      "roc_auc": 0.992635468737415,
+      "support": 163
+     },
+     "obscene": {
+      "precision": 0.8039647577092511,
+      "recall": 0.8784596871239471,
+      "f1": 0.8395629672225416,
+      "roc_auc": 0.9945334717857727,
+      "support": 831
+     },
+     "threat": {
+      "precision": 0.8,
+      "recall": 0.5517241379310345,
+      "f1": 0.6530612244897959,
+      "roc_auc": 0.988787454810901,
+      "support": 58
+     },
+     "insult": {
+      "precision": 0.7573529411764706,
+      "recall": 0.7923076923076923,
+      "f1": 0.7744360902255639,
+      "roc_auc": 0.9902779893373953,
+      "support": 780
+     },
+     "identity_hate": {
+      "precision": 0.5034965034965035,
+      "recall": 0.6050420168067226,
+      "f1": 0.549618320610687,
+      "roc_auc": 0.9861207148092304,
+      "support": 119
+     }
+    },
+    "thresholds": {
+     "toxic": 0.5,
+     "severe_toxic": 0.5,
+     "obscene": 0.5,
+     "threat": 0.5,
+     "insult": 0.5,
+     "identity_hate": 0.5
+    }
+   },
+   "score": 0.990235808902174,
+   "is_best": false
+  }
+ ],
+ "best_epoch": 1,
+ "dev_metrics": {
+  "mean_roc_auc": 0.9911985116985736,
+  "macro_f1": 0.6864881117438534,
+  "per_label": {
+   "toxic": {
+    "precision": 0.84375,
+    "recall": 0.831041257367387,
+    "f1": 0.837347410095678,
+    "roc_auc": 0.9890864437805175,
+    "support": 1527
+   },
+   "severe_toxic": {
+    "precision": 0.45493562231759654,
+    "recall": 0.6503067484662577,
+    "f1": 0.5353535353535354,
+    "roc_auc": 0.992440528696069,
+    "support": 163
+   },
+   "obscene": {
+    "precision": 0.8010928961748633,
+    "recall": 0.8820697954271961,
+    "f1": 0.8396334478808706,
+    "roc_auc": 0.9945381740042395,
+    "support": 831
+   },
+   "threat": {
+    "precision": 0.7317073170731707,
+    "recall": 0.5172413793103449,
+    "f1": 0.6060606060606061,
+    "roc_auc": 0.9911511922969967,
+    "support": 58
+   },
+   "insult": {
+    "precision": 0.6988577362409139,
+    "recall": 0.8628205128205129,
+    "f1": 0.7722317842799771,
+    "roc_auc": 0.9897647457053398,
+    "support": 780
+   },
+   "identity_hate": {
+    "precision": 0.4794520547945205,
+    "recall": 0.5882352941176471,
+    "f1": 0.5283018867924528,
+    "roc_auc": 0.9902099857082799,
+    "support": 119
+   }
+  },
+  "thresholds": {
+   "toxic": 0.55,
+   "severe_toxic": 0.35,
+   "obscene": 0.44,
+   "threat": 0.29,
+   "insult": 0.36,
+   "identity_hate": 0.22
+  }
+ },
+ "dev_metrics_at_0.5": {
+  "mean_roc_auc": 0.9911985116985736,
+  "macro_f1": 0.6129345951518058,
+  "per_label": {
+   "toxic": {
+    "precision": 0.8162366268093141,
+    "recall": 0.8493778650949574,
+    "f1": 0.8324775353016688,
+    "roc_auc": 0.9890864437805175,
+    "support": 1527
+   },
+   "severe_toxic": {
+    "precision": 0.5431034482758621,
+    "recall": 0.38650306748466257,
+    "f1": 0.45161290322580644,
+    "roc_auc": 0.992440528696069,
+    "support": 163
+   },
+   "obscene": {
+    "precision": 0.8134243458475541,
+    "recall": 0.8604091456077015,
+    "f1": 0.8362573099415205,
+    "roc_auc": 0.9945381740042395,
+    "support": 831
+   },
+   "threat": {
+    "precision": 0.9375,
+    "recall": 0.25862068965517243,
+    "f1": 0.40540540540540543,
+    "roc_auc": 0.9911511922969967,
+    "support": 58
+   },
+   "insult": {
+    "precision": 0.7434620174346201,
+    "recall": 0.7653846153846153,
+    "f1": 0.7542640555906507,
+    "roc_auc": 0.9897647457053398,
+    "support": 780
+   },
+   "identity_hate": {
+    "precision": 0.7021276595744681,
+    "recall": 0.2773109243697479,
+    "f1": 0.39759036144578314,
+    "roc_auc": 0.9902099857082799,
+    "support": 119
+   }
+  },
+  "thresholds": {
+   "toxic": 0.5,
+   "severe_toxic": 0.5,
+   "obscene": 0.5,
+   "threat": 0.5,
+   "insult": 0.5,
+   "identity_hate": 0.5
+  }
+ },
+ "thresholds": {
+  "toxic": 0.55,
+  "severe_toxic": 0.35,
+  "obscene": 0.44,
+  "threat": 0.29,
+  "insult": 0.36,
+  "identity_hate": 0.22
+ },
+ "dev_rows": 15930,
+ "dev_support_sum": 3478,
+ "epoch_periods_s": [
+  580.32,
+  607.6
+ ],
+ "train_seconds": 1212.72,
+ "runtime_s": 1281.5,
+ "git_sha_or_none": null,
+ "checkpoint": "/root/dl/checkpoints/probe_bert_a10.pt",
+ "glove_path": null,
+ "name": "probe_bert_a10",
+ "tail": " |  | \nvocab_layer_norm.bias   | UNEXPECTED |  | \nvocab_layer_norm.weight | UNEXPECTED |  | \nvocab_projector.bias    | UNEXPECTED |  | \nvocab_transform.bias    | UNEXPECTED |  | \n\nNotes:\n- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"
+}

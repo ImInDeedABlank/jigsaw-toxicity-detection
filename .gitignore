@@ -28,3 +28,6 @@ colab-ssh/bin/
 
 # agent scratch space (remote ssh bootstrap scripts)
 _remote/
+
+# modal run logs
+_modal_*.log*

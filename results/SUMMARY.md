@@ -44,6 +44,62 @@ macro-F1 falls to 0.5775 tuned / 0.4403 @0.5. Every tuned threshold saturates at
 the search grid (0.88–0.95): the weighting inflates logits without recalibrating them.
 **Threshold tuning is the effective lever, loss weighting is not.**
 
+## Hyper-parameter sweep (Modal, A10, TF32, dev only)
+
+BiLSTM — width × learning rate, dropout 0.3, batch 256, 5 epochs, no class weight:
+
+| hidden | lr | ROC-AUC | macro-F1 (tuned) |
+|---:|---|---:|---:|
+| 64 | 5e-4 | 0.9804 | 0.5484 |
+| 64 | 1e-3 | 0.9819 | 0.5800 |
+| 128 | 5e-4 | 0.9809 | 0.5596 |
+| 128 | 1e-3 | 0.9839 | 0.6209 |
+| **256** | 1e-3 | **0.9869** | **0.6761** |
+| 256 | 5e-4 | 0.9859 | 0.6298 |
+
+DistilBERT — learning rate at 2 epochs, batch 32:
+
+| lr | ROC-AUC | macro-F1 (tuned) |
+|---|---|---|
+| **2e-5** | **0.9912** | 0.6865 |
+| 5e-5 | 0.9906 | 0.6915 |
+
+Both axes behave monotonically and the ranking is stable: width 256 > 128 > 64 at both
+learning rates, and 1e-3 beats 5e-4 at every width. The h128 / 1e-3 cell reproduces the
+earlier baseline (0.9839 / 0.6209 vs 0.9842 / 0.6213), which is a useful check that the
+Modal runner and the Colab runs agree. For BERT the two LRs are within noise on AUC and
+5e-5 buys +0.005 macro-F1; the 2-ep vs 3-ep difference is likewise within noise, so the
+transformer is flat in this region rather than sharply tuned.
+
+## Final test evaluation (scored once)
+
+Chosen on dev: DistilBERT, max_len 256, lr 2e-5, 2 epochs, batch 32, seed 42, thresholds
+tuned per label on dev. Test set = 63,928 comments, read once.
+
+| | dev | test |
+|---|---:|---:|
+| mean column-wise ROC-AUC | 0.9912 | **0.9841** |
+| macro-F1 (dev-tuned thresholds) | 0.6823 | **0.5846** |
+
+| label | support | ROC-AUC | F1 | precision | recall |
+|---|---:|---:|---:|---:|---:|
+| toxic | 6,088 | 0.9717 | 0.6676 | 0.528 | 0.907 |
+| severe_toxic | 367 | 0.9898 | 0.4239 | 0.311 | 0.668 |
+| obscene | 3,689 | 0.9795 | 0.6798 | 0.602 | 0.780 |
+| **threat** | 211 | **0.9954** | 0.4992 | 0.383 | 0.716 |
+| insult | 3,425 | 0.9792 | 0.6692 | 0.571 | 0.809 |
+| **identity_hate** | 712 | **0.9892** | 0.5678 | 0.496 | 0.664 |
+
+Figures: `figures/roc_curves.png`, `figures/confusion_matrices.png`.
+
+The test set is harder than dev (AUC 0.9841 vs 0.9912, macro-F1 0.585 vs 0.682) and the
+gap is concentrated in precision, not recall: recall stays 0.66–0.91 everywhere while
+precision drops. Two reasons, both worth stating in the report — thresholds were tuned on
+dev, and the test split's prevalence differs (threat 0.33 % vs 0.36 % on dev, identity hate
+1.11 % vs 0.75 %). Ranking quality is essentially unchanged (threat AUC actually rises to
+0.9954 on 211 positives), so this is a calibration failure under distribution shift, not a
+representation failure.
+
 ## What the numbers say
 
 1. **BERT > BiLSTM everywhere**, and the gap is largest exactly where the proposal cares:

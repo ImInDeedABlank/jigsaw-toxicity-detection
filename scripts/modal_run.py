@@ -1,4 +1,4 @@
-"""Run the toxicity experiments on Modal.
+﻿"""Run the toxicity experiments on Modal.
 
 Why this instead of Colab-on-SSH: the work runs inside a Modal container and the
 results come back to this folder as return values, so nothing dies with a tunnel
@@ -29,17 +29,17 @@ import modal
 
 DATA = "/data"
 ROOT = "/root/dl"
-GPU = "L4"                       # 24 GB, TF32; plenty for batch 256 / len 256
-MAX_CONTAINERS = 6
+GPU = "A10"                       # 24 GB, TF32; plenty for batch 256 / len 256
+MAX_CONTAINERS = 3
 PRICE_PER_GPU_S = 0.000222       # Modal L4 list price: $0.000222/s ~= $0.80/h
 
 app = modal.App("toxicity-dl")
 
 image = (
-    modal.Image.debian_slim(python_version="3.12")
+    modal.Image.debian_slim(python_version="3.14")
     .apt_install("git", "wget", "curl", "unzip")
     .pip_install("torch", index_url="https://download.pytorch.org/whl/cu126")
-    .pip_install("transformers", "scikit-learn", "pandas", "pyarrow", "tqdm")
+    .pip_install("transformers", "scikit-learn", "pandas", "pyarrow", "tqdm", "matplotlib")
     .env({"NVIDIA_TF32_OVERRIDE": "1", "PYTHONUNBUFFERED": "1"})
     .add_local_dir("src", f"{ROOT}/src")
 )
@@ -129,24 +129,56 @@ def run_batch(configs: list[dict]) -> list[dict]:
     return results
 
 
+@app.function(image=image, gpu=GPU, volumes={DATA: data_vol}, timeout=3 * 60 * 60)
+def run_final(cfg: dict) -> dict:
+    """Train once, tune thresholds on dev, score test exactly once."""
+    import base64
+    _ensure_data_link()
+    out = "/tmp/final/metrics.json"
+    figdir = "/tmp/final/figures"
+    Path("/tmp/final").mkdir(parents=True, exist_ok=True)
+    cmd = ["python", "-m", "src.final_eval",
+           "--model", cfg["model"],
+           "--max-len", str(cfg.get("max_len", 256)),
+           "--epochs", str(cfg.get("epochs", 3)),
+           "--lr", str(cfg["lr"]),
+           "--batch-size", str(cfg.get("batch", 32)),
+           "--seed", str(cfg.get("seed", 42)),
+           "--pos-weight", cfg.get("pos_weight", "none"),
+           "--glove-path", f"{DATA}/glove/glove.6B.100d.txt",
+           "--device", "cuda",
+           "--num-workers", "2",
+           "--out", out,
+           "--figdir", figdir]
+    if cfg["model"] == "bilstm":
+        cmd += ["--hidden", str(cfg.get("hidden", 128))]
+    print("running:", " ".join(cmd), flush=True)
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    tail = (proc.stdout + proc.stderr)[-2000:]
+    if proc.returncode != 0 or not Path(out).exists():
+        return {"name": cfg["name"], "config": cfg, "error": tail}
+    payload = json.loads(Path(out).read_text())
+    figures = {f.name: base64.b64encode(f.read_bytes()).decode("ascii")
+               for f in sorted(Path(figdir).glob("*.png"))}
+    return {"name": cfg["name"], "config": cfg, "payload": payload,
+            "figures": figures, "tail": tail[-400:]}
+
+
 def bilstm_grid() -> list[dict]:
+    """Width x learning rate. Class weighting is already answered, so it is fixed off."""
     out = []
     for hidden in (64, 128, 256):
         for lr in ("1e-3", "5e-4"):
-            for pw in ("none", "balanced"):
-                out.append({"name": f"bilstm_h{hidden}_lr{lr}_pw{pw}", "model": "bilstm",
-                            "hidden": hidden, "lr": lr, "pos_weight": pw,
-                            "epochs": 5, "batch": 256})
+            out.append({"name": f"bilstm_h{hidden}_lr{lr}", "model": "bilstm",
+                        "hidden": hidden, "lr": lr, "pos_weight": "none",
+                        "epochs": 5, "batch": 256})
     return out
 
 
 def bert_grid() -> list[dict]:
-    out = []
-    for lr in ("2e-5", "3e-5", "5e-5"):
-        for ep in (2, 3):
-            out.append({"name": f"bert_lr{lr}_ep{ep}", "model": "bert",
-                        "lr": lr, "epochs": ep, "batch": 32})
-    return out
+    """One extra LR point: 2e-5 / 2 epochs is already measured by the A10 probe."""
+    return [{"name": "bert_lr5e-5_ep2", "model": "bert", "lr": "5e-5",
+             "epochs": 2, "batch": 32}]
 
 
 def _chunks(items: list, n: int) -> list[list]:
@@ -223,11 +255,17 @@ def _save(results: list[dict]) -> None:
 
 
 @app.local_entrypoint()
-def main(mode: str = "plan", name: str = ""):
-    _run(mode, name)
+def main(mode: str = "plan", name: str = "", model: str = "", lr: str = "",
+         epochs: int = 0, batch: int = 0, max_len: int = 0, seed: int = 42,
+         pos_weight: str = "none", hidden: int = 0, dropout: float = 0.0):
+    _run(mode, name, model=model, lr=lr, epochs=epochs, batch=batch,
+         max_len=max_len, seed=seed, pos_weight=pos_weight, hidden=hidden,
+         dropout=dropout)
 
 
-def _run(mode: str, name: str = "") -> None:
+def _run(mode: str, name: str = "", *, model: str = "", lr: str = "",
+         epochs: int = 0, batch: int = 0, max_len: int = 0, seed: int = 42,
+         pos_weight: str = "none", hidden: int = 0, dropout: float = 0.0) -> None:
     # ``plan`` is deliberately first and the default: a bare ``modal run`` must
     # never start a GPU container by accident.
     if mode == "plan":
@@ -250,11 +288,38 @@ def _run(mode: str, name: str = "") -> None:
         _save(run_batch.remote([cfg]))
         return
 
+    if mode == "final":
+        cfg = {"name": name or "final_bert", "model": model or "bert",
+               "lr": lr or "2e-5", "epochs": epochs or 2,
+               "batch": batch or 32, "max_len": max_len or 256,
+               "seed": seed, "pos_weight": pos_weight}
+        if hidden:
+            cfg["hidden"] = hidden
+        print("final config:", json.dumps(cfg), flush=True)
+        res = run_final.remote(cfg)
+        if "error" in res:
+            print("FAILED:\n" + res["error"][-1500:])
+            return
+        outdir = Path("results")
+        figdir = Path("figures")
+        figdir.mkdir(exist_ok=True)
+        outdir.joinpath(f"{res['name']}.json").write_text(
+            json.dumps(res["payload"], indent=1))
+        import base64
+        for fname, b64 in res["figures"].items():
+            figdir.joinpath(fname).write_bytes(base64.b64decode(b64))
+        t = res["payload"]["test_metrics"]
+        print(f"test mean_roc_auc={t['mean_roc_auc']:.4f} macro_f1={t['macro_f1']:.4f}")
+        print("wrote results/" + res["name"] + ".json and figures/")
+        return
+
     if mode == "grid":
         jobs = bilstm_grid() + bert_grid()
-        print(f"{len(jobs)} configs across {len(_chunks(jobs, MAX_CONTAINERS))} containers")
-        results = list(run_batch.map(_chunks(jobs, MAX_CONTAINERS)))
-        _save([r for batch in results for r in batch])
+        chunks = _chunks(jobs, MAX_CONTAINERS)
+        print(f"{len(jobs)} configs across {len(chunks)} containers", flush=True)
+        handles = [run_batch.spawn(c) for c in chunks]
+        for h in handles:
+            _save(h.get())
         return
 
     raise SystemExit(f"unknown --mode {mode}")
@@ -273,3 +338,4 @@ def _cli(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":  # pragma: no cover - local fallback
     raise SystemExit(_cli())
+

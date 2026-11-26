@@ -1,16 +1,29 @@
+# Pinned to the versions that produced the results in results/ and in the
+# final report.  The Modal image in scripts/modal_run.py pins the same set (with
+# the CUDA 12.6 build of torch instead of the CPU wheel).
+#
+# Local CPU:  py -3.14 -m pip install -r requirements.txt
+# GPU runs:   the Modal image installs the pinned CUDA builds automatically.
+
 # Core
-torch>=2.4
-transformers>=4.40
-scikit-learn>=1.4
-pandas>=2.0
-pyarrow>=15.0
-numpy>=1.26
-tqdm>=4.66
+torch==2.14.1
+transformers==5.23.0
+scikit-learn==1.9.1
+pandas==3.0.5
+pyarrow==26.0.1
+numpy==2.4.2
+tqdm
 
-# Plots for the report (score-vs-parameter, per-label ROC, confusion matrix)
-matplotlib>=3.8
-seaborn>=0.13
+# Plots for the report (score-vs-parameter, per-label ROC, confusion matrix,
+# calibration)
+matplotlib==3.10.8
 
-# Notebook / Colab
-jupyter>=1.0
-ipykernel>=6.29
+# Inference / notebook / "Try it" cell
+ipykernel
+jupyter_client
+nbformat
+nbclient
+
+# Report tooling (markdown -> DOCX; PDF export uses the installed Word)
+python-docx==1.2.0
+pymupdf

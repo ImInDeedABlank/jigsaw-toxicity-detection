@@ -1,0 +1,192 @@
+{
+  "run_name": "bilstm_baseline",
+  "split": "test",
+  "checkpoint": "checkpoints\\bilstm_baseline.pt",
+  "model": "bilstm",
+  "max_len": 256,
+  "thresholds": {
+    "toxic": 0.54,
+    "severe_toxic": 0.4,
+    "obscene": 0.38,
+    "threat": 0.07,
+    "insult": 0.34,
+    "identity_hate": 0.32
+  },
+  "metrics": {
+    "mean_roc_auc": 0.9748858986267345,
+    "macro_f1": 0.5239047440861344,
+    "per_label": {
+      "toxic": {
+        "precision": 0.5199596774193549,
+        "recall": 0.8472404730617609,
+        "f1": 0.6444277861069465,
+        "roc_auc": 0.9623645925912799,
+        "support": 6088
+      },
+      "severe_toxic": {
+        "precision": 0.3052362707535121,
+        "recall": 0.6512261580381471,
+        "f1": 0.4156521739130435,
+        "roc_auc": 0.9864983270163739,
+        "support": 367
+      },
+      "obscene": {
+        "precision": 0.5713738264035256,
+        "recall": 0.8083491461100569,
+        "f1": 0.6695105523125281,
+        "roc_auc": 0.9776490363084346,
+        "support": 3689
+      },
+      "threat": {
+        "precision": 0.16282642089093702,
+        "recall": 0.5023696682464455,
+        "f1": 0.2459396751740139,
+        "roc_auc": 0.9693752818576397,
+        "support": 211
+      },
+      "insult": {
+        "precision": 0.5236692201924965,
+        "recall": 0.7783941605839416,
+        "f1": 0.6261155472052606,
+        "roc_auc": 0.9714652624452115,
+        "support": 3425
+      },
+      "identity_hate": {
+        "precision": 0.537292817679558,
+        "recall": 0.5463483146067416,
+        "f1": 0.541782729805014,
+        "roc_auc": 0.9819628915414672,
+        "support": 712
+      }
+    },
+    "thresholds": {
+      "toxic": 0.54,
+      "severe_toxic": 0.4,
+      "obscene": 0.38,
+      "threat": 0.07,
+      "insult": 0.34,
+      "identity_hate": 0.32
+    }
+  },
+  "metrics_at_0.5": {
+    "mean_roc_auc": 0.9748858986267345,
+    "macro_f1": 0.46804320544255146,
+    "per_label": {
+      "toxic": {
+        "precision": 0.5085669781931464,
+        "recall": 0.8580814717477004,
+        "f1": 0.6386308068459657,
+        "roc_auc": 0.9623645925912799,
+        "support": 6088
+      },
+      "severe_toxic": {
+        "precision": 0.34782608695652173,
+        "recall": 0.5449591280653951,
+        "f1": 0.42462845010615713,
+        "roc_auc": 0.9864983270163739,
+        "support": 367
+      },
+      "obscene": {
+        "precision": 0.623843102688409,
+        "recall": 0.7674166440769856,
+        "f1": 0.6882217090069284,
+        "roc_auc": 0.9776490363084346,
+        "support": 3689
+      },
+      "threat": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.9693752818576397,
+        "support": 211
+      },
+      "insult": {
+        "precision": 0.620090836227625,
+        "recall": 0.6776642335766423,
+        "f1": 0.6476004464285714,
+        "roc_auc": 0.9714652624452115,
+        "support": 3425
+      },
+      "identity_hate": {
+        "precision": 0.6407185628742516,
+        "recall": 0.300561797752809,
+        "f1": 0.4091778202676864,
+        "roc_auc": 0.9819628915414672,
+        "support": 712
+      }
+    },
+    "thresholds": {
+      "toxic": 0.5,
+      "severe_toxic": 0.5,
+      "obscene": 0.5,
+      "threat": 0.5,
+      "insult": 0.5,
+      "identity_hate": 0.5
+    }
+  },
+  "confusion": {
+    "toxic": [
+      [
+        53078,
+        4762
+      ],
+      [
+        930,
+        5158
+      ]
+    ],
+    "severe_toxic": [
+      [
+        63017,
+        544
+      ],
+      [
+        128,
+        239
+      ]
+    ],
+    "obscene": [
+      [
+        58002,
+        2237
+      ],
+      [
+        707,
+        2982
+      ]
+    ],
+    "threat": [
+      [
+        63172,
+        545
+      ],
+      [
+        105,
+        106
+      ]
+    ],
+    "insult": [
+      [
+        58078,
+        2425
+      ],
+      [
+        759,
+        2666
+      ]
+    ],
+    "identity_hate": [
+      [
+        62881,
+        335
+      ],
+      [
+        323,
+        389
+      ]
+    ]
+  },
+  "rows": 63928,
+  "first_id": "0001ea8717f6de06",
+  "last_id": "fffb5451268fb5ba"
+}

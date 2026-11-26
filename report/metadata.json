@@ -1,0 +1,18 @@
+{
+  "title": "Hate Speech and Toxicity Detection in Online Comments",
+  "subtitle": "Final Report",
+  "course": "ARTI502: Deep Learning",
+  "term": "Academic year 2026–2027, first semester",
+  "section": "Section 9MA1 · Group 5",
+  "members": [
+    {"name": "Saleh Alnabbat", "id": "2230002430"},
+    {"name": "Mohammed Alshehab", "id": "2230002264"},
+    {"name": "Mahdi Alkhamis", "id": "2230006859"},
+    {"name": "Salem Belkhair", "id": "2230001995"},
+    {"name": "Diea Madkhali", "id": "2230004338"},
+    {"name": "Ammar Bounadjma", "id": "2230006622"}
+  ],
+  "repo": "https://github.com/ImInDeedABlank/jigsaw-toxicity-detection",
+  "date": "26 November 2026",
+  "short_title": "Group 5 — Toxicity Detection"
+}

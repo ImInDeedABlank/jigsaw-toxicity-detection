@@ -1,0 +1,43 @@
+{
+  "finals": {
+    "final_bilstm": {
+      "dev": {
+        "mean_roc_auc": 0.9869231703190501,
+        "macro_f1": 0.6761010119851133
+      },
+      "test": {
+        "mean_roc_auc": 0.980120632449843,
+        "macro_f1": 0.5674879339933678
+      },
+      "test_at_0.5": 0.543074296430952,
+      "thresholds": {
+        "toxic": 0.57,
+        "severe_toxic": 0.31,
+        "obscene": 0.36,
+        "threat": 0.29,
+        "insult": 0.37,
+        "identity_hate": 0.25
+      }
+    },
+    "final_bert": {
+      "dev": {
+        "mean_roc_auc": 0.9911980464437593,
+        "macro_f1": 0.6866463927095862
+      },
+      "test": {
+        "mean_roc_auc": 0.9845361295097712,
+        "macro_f1": 0.58321074933938
+      },
+      "test_at_0.5": 0.5635206296908449,
+      "thresholds": {
+        "toxic": 0.56,
+        "severe_toxic": 0.35,
+        "obscene": 0.41,
+        "threat": 0.27,
+        "insult": 0.36,
+        "identity_hate": 0.22
+      }
+    }
+  },
+  "grid_cells": 18
+}

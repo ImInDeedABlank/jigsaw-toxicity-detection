@@ -13,12 +13,21 @@ Outputs
   dev metrics, test metrics (tuned and @0.5), thresholds, confusion counts and
   runtime;
 * two PNGs in ``--figdir`` (default ``figures/``): per-label ROC curves and a
-  2x3 grid of per-label confusion matrices at the tuned thresholds.
+  2x3 grid of per-label confusion matrices at the tuned thresholds;
+* optionally, with ``--checkpoint PATH``, the trained model + thresholds +
+  train/dev/test metrics as a single ``torch.save`` artefact.  Before this flag
+  existed the scored model lived only in the GPU process and could not be
+  reused by the "Try it" demo without a full retrain;
+* optionally, with ``--probs PATH``, the frozen per-row probabilities for dev
+  and test (plus ids, labels and thresholds) as a compressed ``.npz``.  Saving
+  probabilities instead of re-running the model is what makes two-model
+  comparison and calibration figures possible without touching test again.
 
 Usage
 -----
->>> python -m src.final_eval --model bert --lr 2e-5 --epochs 3 \\
-...     --batch-size 32 --out results/final_test.json
+>>> python -m src.final_eval --model bert --lr 2e-5 --epochs 2 \\
+...     --batch-size 32 --out results/final_bert.json \\
+...     --checkpoint checkpoints/final_bert.pt --probs results/predictions/final_bert.npz
 
 The data is tokenised and the datasets are built with exactly the same helpers
 ``src/experiment.py`` uses (imported, not copied), so a final run differs from a
@@ -142,6 +151,24 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=DEFAULT_FIGDIR,
         help="directory for the ROC and confusion-matrix PNGs",
+    )
+    parser.add_argument(
+        "--checkpoint",
+        type=Path,
+        default=None,
+        help=(
+            "optional path for the final artefact (.pt): best-on-dev weights, "
+            "vocab/tokenizer config, dev-tuned thresholds and metrics"
+        ),
+    )
+    parser.add_argument(
+        "--probs",
+        type=Path,
+        default=None,
+        help=(
+            "optional .npz path for frozen dev/test per-row probabilities "
+            "(ids, labels, thresholds) so figures never have to re-score test"
+        ),
     )
     parser.add_argument("--run-name", default=None, help="default: --out stem")
     parser.add_argument("--device", default=None, help="cuda / cpu (default: auto)")
@@ -390,6 +417,96 @@ def _plot_confusion_matrices(
 
 
 # --------------------------------------------------------------------------- #
+# Final artefacts: checkpoint + frozen probabilities
+# --------------------------------------------------------------------------- #
+def _save_checkpoint(
+    model: torch.nn.Module,
+    *,
+    path: Path,
+    run_name: str,
+    args: argparse.Namespace,
+    config: dict[str, Any],
+    thresholds: dict[str, float],
+    dev_metrics: dict[str, Any],
+    test_metrics: dict[str, Any],
+    best_epoch: int,
+    n_test: int,
+    test_first_id: str,
+    test_last_id: str,
+    prepared: dict[str, Any],
+) -> Path:
+    """Write one self-contained ``.pt`` that the inference notebook can load.
+
+    The sweep (``src/experiment.py``) already saved checkpoints with this shape;
+    ``final_eval`` did not, which made the scored test number unreproducible
+    without a full retrain.  The dict deliberately carries everything inference
+    needs (weights, vocab for the LSTM / HF name for the transformer, label
+    order, max_len and the dev-tuned thresholds) so the demo never guesses.
+    """
+    checkpoint: dict[str, Any] = {
+        "run_name": run_name,
+        "model": args.model,
+        "created_at": _iso_now(),
+        "git_sha_or_none": _git_sha(),
+        "single_shot": True,
+        "state_dict": {
+            key: value.detach().cpu() for key, value in model.state_dict().items()
+        },
+        "config": config,
+        "label_order": LABELS,
+        "thresholds": thresholds,
+        "dev_metrics": dev_metrics,
+        "test_metrics": test_metrics,
+        "best_epoch": int(best_epoch),
+        "max_len": args.max_len,
+        "vocab_tokens": list(prepared["vocab"]) if prepared["vocab"] else None,
+        "embed_dim": args.embed_dim if args.model == "bilstm" else None,
+        "model_name": args.model_name if args.model == "bert" else None,
+        "test_rows": int(n_test),
+        "test_first_id": test_first_id,
+        "test_last_id": test_last_id,
+    }
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(checkpoint, path)
+    print(f"wrote checkpoint {path} ({path.stat().st_size:,} bytes)")
+    return path
+
+
+def _save_probabilities(
+    *,
+    path: Path,
+    run_name: str,
+    config: dict[str, Any],
+    thresholds: dict[str, float],
+    test_ids: Sequence[str],
+    test_labels: np.ndarray,
+    test_probs: np.ndarray,
+    dev_ids: Sequence[str],
+    dev_labels: np.ndarray,
+    dev_probs: np.ndarray,
+) -> Path:
+    """Freeze dev/test probabilities so downstream analysis never re-scores test."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        path,
+        run_name=np.asarray(run_name),
+        labels=np.asarray(LABELS),
+        thresholds=np.asarray([thresholds[label] for label in LABELS], dtype=np.float64),
+        config_json=np.asarray(json.dumps(_jsonable(config), ensure_ascii=False)),
+        test_ids=np.asarray(test_ids, dtype=str),
+        test_labels=test_labels.astype(np.float32),
+        test_probs=test_probs.astype(np.float32),
+        dev_ids=np.asarray(dev_ids, dtype=str),
+        dev_labels=dev_labels.astype(np.float32),
+        dev_probs=dev_probs.astype(np.float32),
+    )
+    print(f"wrote probabilities {path} ({path.stat().st_size:,} bytes)")
+    return path
+
+
+# --------------------------------------------------------------------------- #
 # Compact console table
 # --------------------------------------------------------------------------- #
 def _print_table(metrics: dict[str, Any], title: str) -> None:
@@ -483,6 +600,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     train_texts = train_df["text"].tolist()
     dev_texts = dev_df["text"].tolist()
+    dev_ids: list[str] = dev_df["id"].astype(str).tolist()
     y_train = train_df[LABELS].to_numpy(dtype=np.float32)
     y_dev = dev_df[LABELS].to_numpy(dtype=np.float32)
     print(f"train={len(train_df):,} dev={len(dev_df):,} labels={len(LABELS)}")
@@ -569,6 +687,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     dev_metrics_at_05 = train_mod.evaluate(dev_probs, y_dev, LABELS, thresholds=None)
     _assert_finite_metrics(dev_metrics, "dev_metrics")
 
+    # Keep copies for the optional --probs artefact so the dev calibration plot
+    # can be produced later without re-running the model.
+    dev_probs_frozen = dev_probs.copy()
+    y_dev_frozen = y_dev.copy()
+
     # ``is_best`` marks every improvement; the winning epoch is the max score.
     best_entry = max(history, key=lambda entry: entry["score"])
     print(
@@ -611,6 +734,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
 
     test_texts = test_df["text"].tolist()
+    test_ids_arr = test_df["id"].astype(str).to_numpy()
     y_test = test_df[LABELS].to_numpy(dtype=np.float32)
     n_test = len(test_df)
     test_first_id = str(test_df["id"].iloc[0])
@@ -728,6 +852,49 @@ def main(argv: Sequence[str] | None = None) -> int:
         f"\nwrote {out_path} ({out_path.stat().st_size:,} bytes)"
         f"  runtime_s={runtime_s}  train_seconds={round(train_seconds, 2)}"
     )
+
+    # ---- optional durable artefacts ---------------------------------------
+    # Written after the JSON so a checkpoint/probs write failure cannot lose the
+    # metrics, and carrying the *test* metrics is safe: selection happened on
+    # dev, and these artefacts are for reproduction, not for model choice.
+    if args.checkpoint is not None:
+        payload["checkpoint"] = str(
+            _save_checkpoint(
+                model,
+                path=Path(args.checkpoint),
+                run_name=run_name,
+                args=args,
+                config=config,
+                thresholds=thresholds,
+                dev_metrics=dev_metrics,
+                test_metrics=test_metrics,
+                best_epoch=int(best_entry["epoch"]),
+                n_test=n_test,
+                test_first_id=test_first_id,
+                test_last_id=test_last_id,
+                prepared=prepared,
+            )
+        )
+    if args.probs is not None:
+        payload["probs"] = str(
+            _save_probabilities(
+                path=Path(args.probs),
+                run_name=run_name,
+                config=config,
+                thresholds=thresholds,
+                test_ids=test_ids_arr,
+                test_labels=y_test,
+                test_probs=test_probs,
+                dev_ids=dev_ids,
+                dev_labels=y_dev_frozen,
+                dev_probs=dev_probs_frozen,
+            )
+        )
+        out_path.write_text(
+            json.dumps(_jsonable(payload), indent=2, ensure_ascii=False, allow_nan=False)
+            + "\n",
+            encoding="utf-8",
+        )
     return 0
 
 

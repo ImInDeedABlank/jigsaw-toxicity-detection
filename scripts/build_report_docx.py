@@ -390,7 +390,8 @@ def render_figure(document: Document, caption: str, path: Path) -> None:
     run.font.size = Pt(9.5)
 
 
-def render_markdown(document: Document, lines: Iterable[str]) -> None:
+def render_markdown(document: Document, lines: Iterable[str],
+                    base_dir: Path = ROOT) -> None:
     index = 0
     lines = list(lines)
     while index < len(lines):
@@ -448,7 +449,10 @@ def render_markdown(document: Document, lines: Iterable[str]) -> None:
         figure_match = re.match(r"!\[(.*?)\]\((.+?)\)\s*$", stripped)
         if figure_match:
             caption, path = figure_match.group(1), figure_match.group(2)
-            render_figure(document, caption, (ROOT / path).resolve())
+            candidate = (base_dir / path)
+            if not candidate.is_file():
+                candidate = ROOT / path
+            render_figure(document, caption, candidate.resolve())
             index += 1
             continue
 
@@ -567,7 +571,8 @@ def main() -> int:
 
     build_title_page(document, metadata)
     build_toc(document, pages=toc_pages, entries=toc_entries)
-    render_markdown(document, args.source.read_text(encoding="utf-8").splitlines())
+    render_markdown(document, args.source.read_text(encoding="utf-8").splitlines(),
+                    base_dir=args.source.parent)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     document.save(args.output)

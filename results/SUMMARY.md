@@ -10,7 +10,7 @@ report is in [`../report/`](../report/).
 ## Final single-shot test evaluation
 
 Each model was trained once, its per-label thresholds were tuned on dev, and the
-test split was scored once. A regeneration run of the DistilBERT configuration
+test split was scored once per final model run. A regeneration run of the DistilBERT configuration
 reproduced the test score within 0.0004 AUC and 0.0014 macro-F1 (see the report,
 Section 5.6). The checkpoint, thresholds and per-row probabilities are saved as
 artefacts (see the top-level README).

@@ -22,8 +22,8 @@ comments without retraining. The written report is in [`report/`](report/).
 
 ## Results at a glance
 
-Official test split: 63,928 comments, scored once per model with per-label
-thresholds tuned on dev. Mean column-wise ROC-AUC is the official Jigsaw metric;
+Official test split: 63,928 comments, scored in one final run per model with per-label
+thresholds tuned on dev (the single DistilBERT regeneration is disclosed in the report). Mean column-wise ROC-AUC is the official Jigsaw metric;
 macro-F1 uses the dev-tuned thresholds.
 
 | Model | Dev ROC-AUC | Dev macro-F1 | Test ROC-AUC | Test macro-F1 | Test macro-F1 @0.5 |
@@ -34,7 +34,7 @@ macro-F1 uses the dev-tuned thresholds.
 The experimental question was whether the transformer detects the two rare labels
 — **threat** and **identity hate** — more reliably than the BiLSTM. The answer is
 yes on the ranking metric: DistilBERT has higher per-label ROC-AUC on all six labels,
-and the practical gain is largest on threat (0.4888 macro-F1 versus 0.4283). On
+and the practical gain is largest on threat (0.4888 F1 versus 0.4283). On
 identity hate the ranking also improves (0.9906 versus 0.9852 AUC) and the regenerated
 run gives DistilBERT a slightly higher F1 (0.5905 versus 0.5793), but this is the least
 robust label: the first DistilBERT run scored 0.5678, below the BiLSTM, because the
@@ -53,7 +53,7 @@ Three findings worth knowing before reading the numbers:
    differ by 0.0006 ROC-AUC on dev, which is why the grid was completed as a
    targeted design covering every axis (17 cells) instead of the full 72-cell
    Cartesian product.
-3. **The dev-to-test drop is precision, not recall.** Recall stays 0.66–0.91 on
+3. **The dev-to-test drop is precision, not recall.** Recall stays 0.50–0.91 on
    every label while precision falls; the test split's prevalence differs from
    dev (identity hate 1.11% versus 0.75%), so those thresholds are operating at a
    different point of the precision-recall curve. The report treats this as
@@ -113,7 +113,7 @@ comparison in `data/stats.json → table2`. Cleaning replaces URLs with `__url__
 and IPs with `__ip__`, collapses whitespace, keeps case for BERT (the LSTM path
 lowercases at tokenisation) and keeps `raw_text` beside `text`.
 
-The 63,928-row test split is scored exactly once per final model, after training
+The 63,928-row test split is scored once per final model run, after training
 and threshold tuning finish. The test set is not used for model selection, and no
 threshold is ever tuned on it.
 
